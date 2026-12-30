@@ -5,6 +5,16 @@ on:
     branches: [main]
     paths: ['docs/**', '.github/workflows/docs.yml']
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner for Ubuntu jobs. Automatic runs use Ubicloud by default; set ACTIONS_RUNNER to override them.
+        required: true
+        type: choice
+        options:
+          - ubicloud-standard-2
+          - ubicloud-standard-4
+          - ubuntu-latest
+        default: ubicloud-standard-2
 
 # Allow one deployment at a time, and let a newer one wait rather than cancel
 # a run that is mid-publish.
@@ -14,7 +24,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || vars.ACTIONS_RUNNER || 'ubicloud-standard-2' }}
     permissions:
       pages: write
       id-token: write
